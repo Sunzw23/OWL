@@ -56,10 +56,10 @@ def get_llm(model, cache_dir="llm_weights"):
         torch_dtype=torch.float16, 
         cache_dir=cache_dir, 
         low_cpu_mem_usage=True, 
-        device_map="auto"
+        device_map="auto",
     )
 
-    model.seqlen = 2048
+    model.seqlen = 512
     return model
 
 def main():
@@ -305,13 +305,14 @@ def main():
     if "opt" in args.model:
         tokenizer = AutoTokenizer.from_pretrained(args.model, use_fast=False)
     elif "llama" in args.model:
-    
         tokenizer = LlamaTokenizer.from_pretrained(args.model, use_fast=False)
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(args.model, use_fast=False)
 
 
 
     device = torch.device("cuda:0")
-    if "30b" in args.model or "65b" in args.model: # for 30b and 65b we use device_map to load onto multiple A6000 GPUs, thus the processing here.
+    if "30b" in args.model or "65b" in args.model or "70b" in args.model or "72b" in args.model: # for 30b and 65b we use device_map to load onto multiple A6000 GPUs, thus the processing here.
         device = model.hf_device_map["lm_head"]
     print("use device ", device)
 
